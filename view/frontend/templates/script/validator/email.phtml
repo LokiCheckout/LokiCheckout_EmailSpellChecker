@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** @version 1.0.3 */
+/** @version 1.0.4 */
 
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\Escaper;
@@ -11,19 +11,29 @@ use Magento\Framework\Escaper;
 ?>
 <script>
     LokiComponentValidator.validators.email = function (component) {
+        if (!component.value) {
+            return true;
+        }
+
         if (/\S+@\S+\.\S+/.test(component.value) === false) {
-            component.messages.push({type:'error', text: '<?= $escaper->escapeHtml(__('Invalid email')) ?>'});
+            component.messages.push({type: 'error', text: '<?= $escaper->escapeJs((string)__('Invalid email')) ?>'});
             return false;
         }
 
-        const suggestion = emailSpellChecker.run({
-            email: component.value
-        })
+        if (typeof emailSpellChecker === 'undefined') {
+            return true;
+        }
+
+        let suggestion;
+        try {
+            suggestion = emailSpellChecker.run({email: component.value});
+        } catch {
+            return true;
+        }
 
         if (suggestion) {
-            const message = '<?= $escaper->escapeHtml(__('Perhaps you mean %1')) ?>';
-            component.messages.push({type: 'error', text: message.replace('%1', suggestion.full)});
-            return false;
+            const message = '<?= $escaper->escapeJs((string)__('Perhaps you mean %1')) ?>';
+            component.messages.push({type: 'warning', text: message.replace('%1', () => suggestion.full)});
         }
 
         return true;
