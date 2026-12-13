@@ -8,6 +8,9 @@
         "magento/framework": "^103.0",
         "php": ">=8.2 <8.6"
     },
+    "archive": {
+        "exclude": ["/view/source"]
+    },
     "autoload": {
         "files": [
             "registration.php"
